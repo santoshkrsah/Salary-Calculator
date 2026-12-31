@@ -1,0 +1,6 @@
+{
+  "name": "Salary Calculator",
+  "description": "In-hand pay, tax, hike, job offers, gratuity, PF and more for salaried people.",
+  "icon": "favicon.svg",
+  "category": ["Money"]
+}

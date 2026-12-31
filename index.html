@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Salary Calculator</title>
+<!-- Link preview in chats (WhatsApp, Telegram, Teams...). The address is the live site: change it with the domain. -->
+<meta name="description" content="In-hand pay, tax, hike, job offers, gratuity, PF and more for salaried people.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jugaad Box">
+<meta property="og:title" content="Salary Calculator · Jugaad Box">
+<meta property="og:description" content="In-hand pay, tax, hike, job offers, gratuity, PF and more for salaried people.">
+<meta property="og:image" content="https://plush-chocolate-owl-35.hostingersite.com/Salary-Calculator/og.png">
+<meta property="og:image:width" content="256">
+<meta property="og:image:height" content="256">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="../theme.js?v=7"></script>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1b1f2a; --muted:#6b7280; --line:#e5e7eb; --brand:#4f46e5; --soft:#eef2ff; --c1:#4f46e5; --c2:#f47230; --c3:#0e9f6e; --c4:#9ca3af; --ok:#047857; }
+  :root[data-theme="dark"] { --bg:#111113; --card:#1a1b1e; --ink:#ededf0; --muted:#a3a6ae; --line:#2e3035; --brand:#9ea8ff; --soft:#25273a; --c1:#7c83f0; --c2:#e76624; --c3:#34b483; --c4:#6b7079; --ok:#4cc38a; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  header, main { max-width:1280px; margin:0 auto; padding-inline:16px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-block:12px; font-weight:700; font-size:18px; }
+  header div { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  header a { color:var(--muted); text-decoration:none; font-weight:500; font-size:14px; margin-right:6px; }
+  main { padding-bottom:40px; display:grid; gap:12px; }
+  .view { display:grid; gap:12px; min-width:0; }
+  .view[hidden] { display:none; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; min-width:0; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  button { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 14px; cursor:pointer; }
+  button:hover, button:focus-visible { border-color:var(--brand); }
+  button[aria-pressed="true"] { background:var(--soft); border-color:var(--brand); font-weight:600; }
+  .tabs, .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .tabs { margin-bottom:0; }
+  .chips button { padding:6px 12px; font-size:14px; }
+  .two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:"main result" "opts result"; gap:12px; align-items:start; }
+  #mainCard { grid-area:main; } #optsCard { grid-area:opts; } .result { grid-area:result; position:sticky; top:12px; }
+  .field + .field { margin-top:18px; }
+  .field .line { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .field label { font-weight:500; }
+  .field label small { display:block; color:var(--muted); font-weight:400; font-size:13px; }
+  .box { flex:none; display:flex; align-items:center; gap:4px; padding:0 10px; background:var(--bg); border:1px solid var(--line); border-radius:8px; }
+  .box:focus-within { border-color:var(--brand); }
+  .box span { color:var(--muted); font-size:14px; }
+  .box input { width:120px; padding:8px 0; border:0; background:none; color:var(--ink); font:inherit; font-weight:600; text-align:right; outline:none; -moz-appearance:textfield; appearance:textfield; }
+  .box input::-webkit-inner-spin-button { display:none; }
+  input[type=range] { width:100%; margin:12px 0 0; accent-color:var(--brand); }
+  .words { display:block; min-height:18px; color:var(--muted); font-size:13px; text-align:right; }
+  .sub { font-weight:500; margin:16px 0 10px; }
+  .sub.first { margin-top:0; }
+  .note { color:var(--muted); font-size:13px; margin:10px 0 0; }
+  details { margin-top:18px; }
+  summary { cursor:pointer; color:var(--brand); font-weight:500; }
+  details .fields { margin-top:14px; }
+  .result .label { color:var(--muted); }
+  #hero { font-size:40px; font-weight:800; line-height:1.15; margin:2px 0 4px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+  #heroSub { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .regimes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:18px; }
+  .regimes button { text-align:left; padding:12px; border-radius:12px; display:grid; gap:2px; font-weight:400; }
+  .regimes button[aria-pressed="true"] { font-weight:400; }
+  .regimes b { font-size:15px; }
+  .regimes .num { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .regimes small { color:var(--muted); font-size:13px; }
+  .regimes .best { color:var(--ok); font-weight:600; }
+  .split { display:flex; gap:2px; height:8px; margin-bottom:14px; }
+  .split span { border-radius:4px; min-width:0; }
+  .rows { display:grid; gap:10px; }
+  .rows div { display:flex; align-items:center; gap:8px; }
+  .rows b { margin-left:auto; font-variant-numeric:tabular-nums; }
+  .rows small { color:var(--muted); }
+  .rows .total { border-top:1px solid var(--line); padding-top:10px; }
+  .sw { flex:none; width:12px; height:12px; border-radius:3px; }
+  .s1 { background:var(--c1); } .s2 { background:var(--c2); } .s3 { background:var(--c3); } .s4 { background:var(--c4); }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; text-align:right; font-variant-numeric:tabular-nums; }
+  th, td { padding:8px; border-top:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--muted); font-weight:500; border-top:0; }
+  th:first-child, td:first-child { text-align:left; padding-left:0; white-space:normal; }
+  th:last-child, td:last-child { padding-right:0; }
+  td small { display:block; color:var(--muted); font-size:12px; }
+  tr.sum td { font-weight:700; }
+  tr.head td { color:var(--muted); font-weight:500; padding-top:16px; }
+  td.win { color:var(--ok); }
+  /* salary hike */
+  .two.hike, .two.solo { grid-template-areas:"main result"; }
+  .solo > .main { grid-area:main; }
+  .big { font-size:40px; font-weight:800; line-height:1.15; margin:2px 0 4px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+  .subline { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .rows .win b { color:var(--ok); }
+  table.info td { text-align:left; white-space:normal; vertical-align:top; }
+  table.info td:first-child { font-weight:500; width:24%; padding-right:12px; }
+  table.info tr:first-child td { border-top:0; }
+  .result .actions { margin-top:16px; }
+  .main .chips + .note { margin-bottom:4px; }
+  #hikeIn { grid-area:main; transition:border-color .15s; }
+  #hikeIn.drop { border-color:var(--brand); border-style:dashed; }
+  .pic { display:grid; gap:8px; justify-items:start; padding-bottom:16px; margin-bottom:16px; border-bottom:1px solid var(--line); }
+  .pic button { display:inline-flex; align-items:center; gap:8px; font-weight:600; background:var(--soft); border-color:var(--brand); color:var(--brand); }
+  .pic button:disabled { opacity:.6; cursor:progress; }
+  .pic svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .pic .note { margin:0; }
+  .status { margin:0; font-size:14px; padding:8px 10px; border-radius:8px; background:var(--bg); border:1px solid var(--line); }
+  .status.ok { border-color:var(--ok); } .status.warn { border-color:var(--c2); } .status.bad { border-color:#dc2626; }
+  @media (hover:none) { .pc { display:none; } }
+  .grid td { vertical-align:middle; }
+  .grid input { width:100%; min-width:84px; max-width:130px; padding:7px 8px; background:var(--bg); border:1px solid var(--line); border-radius:8px; color:var(--ink); font:inherit; font-weight:600; text-align:right; outline:none; -moz-appearance:textfield; appearance:textfield; }
+  .grid input:focus { border-color:var(--brand); }
+  .grid input::-webkit-inner-spin-button { display:none; }
+  .grid tr.sum td { padding-block:10px; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .actions button { padding:6px 12px; font-size:14px; }
+  #hikeHero { font-size:40px; font-weight:800; line-height:1.15; margin:2px 0 4px; font-variant-numeric:tabular-nums; }
+  #hikeSub { color:var(--muted); font-size:14px; margin:0 0 14px; }
+  .mini { margin-bottom:12px; }
+  .say { margin:0 0 18px; padding:10px 12px; border-radius:10px; background:var(--soft); font-weight:500; }
+  .say:empty { display:none; }
+  .result .label.gap { margin-bottom:8px; }
+  td.tax small, td small { white-space:normal; }
+  @media (max-width:800px) { .two, .two.hike, .two.solo { grid-template-columns:minmax(0,1fr); grid-template-areas:"main" "result" "opts"; } .result { position:static; } }
+  @media (max-width:560px) {
+    header, main { padding-inline:10px; }
+    .card { padding:14px; }
+    .box input { width:96px; }
+    #hero, #hikeHero, .big { font-size:34px; }
+    .tabs button { padding:7px 11px; font-size:14px; }
+    .grid input { min-width:0; padding:7px 6px; }
+    .grid th, .grid td { padding-inline:4px; }
+    .regimes .num { font-size:18px; }
+    table { font-size:13px; }
+  }
+</style>
+</head>
+<body>
+<header><div><a href="../">← All tools</a><img src="favicon.svg" alt="" width="22" height="22">Salary Calculator</div><span data-theme-slot></span></header>
+<main>
+  <nav class="tabs" id="tabs" aria-label="Calculator">
+    <button type="button" data-tab="pay">In-hand and tax</button>
+    <button type="button" data-tab="hike">Salary hike</button>
+    <button type="button" data-tab="offers">Compare offers</button>
+    <button type="button" data-tab="ctc">CTC for an in-hand</button>
+    <button type="button" data-tab="gratuity">Gratuity</button>
+    <button type="button" data-tab="exit">Leaving a job</button>
+    <button type="button" data-tab="pf">PF at retirement</button>
+    <button type="button" data-tab="leave">Leave and overtime</button>
+  </nav>
+
+  <div id="payView" class="view">
+  <div class="two">
+    <section class="card" id="mainCard">
+      <div id="mainFields"></div>
+    </section>
+
+    <section class="card" id="optsCard">
+      <div>
+        <div class="sub first">Provident Fund (PF)</div>
+        <div class="chips" data-key="pf" aria-label="Provident Fund">
+          <button type="button" data-value="12">12% of basic</button>
+          <button type="button" data-value="cap">₹1,800 a month</button>
+          <button type="button" data-value="none">No PF</button>
+        </div>
+        <p class="note">Your company puts in the same amount as you. Many companies keep it at ₹1,800 a month (12% of ₹15,000), which leaves more in hand.</p>
+
+        <div class="sub">Gratuity</div>
+        <div class="chips" data-key="gratuity" aria-label="Gratuity">
+          <button type="button" data-value="yes">Part of CTC</button>
+          <button type="button" data-value="no">Not in CTC</button>
+        </div>
+        <p class="note">Money paid when you leave after 5 years (1 year on a fixed-term contract). Your offer letter shows whether it is in the CTC.</p>
+
+        <div class="sub">City</div>
+        <div class="chips" data-key="metro" aria-label="City">
+          <button type="button" data-value="yes">Metro city</button>
+          <button type="button" data-value="no">Other city</button>
+        </div>
+        <p class="note">Metro for house rent: Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune and Ahmedabad.</p>
+
+        <div class="sub">Professional tax</div>
+        <div class="chips" data-key="pt" aria-label="Professional tax">
+          <button type="button" data-value="2500">₹2,500 a year</button>
+          <button type="button" data-value="0">None</button>
+        </div>
+        <p class="note">A small state tax. Most states take up to ₹2,500 a year; some, such as Delhi and Uttar Pradesh, take none.</p>
+      </div>
+
+      <details id="oldBox">
+        <summary>Your savings for the old regime (optional)</summary>
+        <div class="fields" id="oldFields"></div>
+        <div class="sub">Your age</div>
+        <div class="chips" data-key="age" aria-label="Your age">
+          <button type="button" data-value="below60">Below 60</button>
+          <button type="button" data-value="60to80">60 to 79</button>
+          <button type="button" data-value="80plus">80 or more</button>
+        </div>
+        <p class="note">These lower the tax only in the old regime. The new regime gives a bigger standard deduction instead.</p>
+      </details>
+
+      <details id="npsBox">
+        <summary>Employer NPS (optional)</summary>
+        <div class="fields" id="npsFields"></div>
+        <p class="note">If your company pays into your NPS from the CTC, it is not taxed up to 14% of basic in the new regime and 10% in the old one.</p>
+      </details>
+    </section>
+
+    <section class="card result" aria-live="polite">
+      <div class="label">In-hand salary every month</div>
+      <div id="hero"></div>
+      <p id="heroSub"></p>
+      <div class="regimes" id="regimes" aria-label="Tax regime">
+        <button type="button" data-regime="new"></button>
+        <button type="button" data-regime="old"></button>
+      </div>
+      <div class="split" aria-hidden="true"><span class="s1" id="bar1"></span><span class="s2" id="bar2"></span><span class="s3" id="bar3"></span><span class="s4" id="bar4"></span></div>
+      <div class="rows" id="rows"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2 id="structTitle">Salary structure</h2>
+    <div class="scroll"><table><thead><tr><th></th><th>Every month</th><th>Every year</th></tr></thead><tbody id="struct"></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>How the tax is worked out</h2>
+    <div class="scroll"><table><thead><tr><th>Every year</th><th>New regime</th><th>Old regime</th></tr></thead><tbody id="taxTable"></tbody></table></div>
+    <p class="note">Tax year 2026-27 (April 2026 to March 2027). Budget 2026 kept last year's slabs. The tax includes the 4% health and education cess.</p>
+  </section>
+
+  <p class="note">An estimate for planning: your company may split the salary a little differently, and bonuses, overtime and other income are not included. Your last values are remembered in this browser only.</p>
+  </div>
+
+  <div id="hikeView" class="view" hidden>
+  <div class="two hike">
+    <section class="card" id="hikeIn">
+      <div class="pic">
+        <button type="button" id="picBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9h8M8 12h8M8 15h5"/></svg>Read from a picture</button>
+        <input type="file" id="picFile" accept="image/*" multiple hidden>
+        <p class="note" id="picNote">A photo or screenshot of the salary table in your letter, with the current and revised salary. It is read on this device and not sent anywhere.<span class="pc"> You can also paste it (Ctrl+V) or drop it here.</span></p>
+        <p class="status" id="picStatus" aria-live="polite" hidden></p>
+      </div>
+      <div class="sub first">What you know</div>
+      <div class="chips" data-key="hikeMode" aria-label="What you know">
+        <button type="button" data-value="ctc">Only the CTC</button>
+        <button type="button" data-value="full">Every part of the salary</button>
+      </div>
+      <div id="hikeCtc"><div class="fields" id="hikeCtcFields" style="margin-top:18px"></div></div>
+      <div id="hikeFull" hidden>
+        <div class="sub">The amounts in your letter are</div>
+        <div class="chips" data-key="hikePer" aria-label="Amounts are">
+          <button type="button" data-value="month">Every month</button>
+          <button type="button" data-value="year">Every year</button>
+        </div>
+        <div class="scroll" style="margin-top:12px"><table class="grid"><thead><tr><th></th><th class="colA">Current</th><th class="colB">Revised</th></tr></thead><tbody id="hikeGrid"></tbody></table></div>
+        <div class="actions"><button type="button" id="swapBtn">Swap columns</button><button type="button" id="clearBtn">Clear</button></div>
+      </div>
+      <div class="sub">Income tax</div>
+      <div class="chips" data-key="hikeRegime" aria-label="Tax regime">
+        <button type="button" data-value="new">New regime</button>
+        <button type="button" data-value="old">Old regime</button>
+      </div>
+      <p class="note" id="hikeTaxNote"></p>
+    </section>
+
+    <section class="card result" aria-live="polite">
+      <div class="label" id="hikeHeroWord">Your hike</div>
+      <div id="hikeHero"></div>
+      <p id="hikeSub"></p>
+      <div class="scroll"><table class="mini"><thead><tr><th></th><th class="colA">Current</th><th class="colB">Revised</th><th class="colC">Change</th></tr></thead><tbody id="hikeSum"></tbody></table></div>
+      <p class="say" id="hikeSay"></p>
+      <div class="label gap" id="raiseLabel">Where the raise goes, every year</div>
+      <div class="split" aria-hidden="true"><span class="s1" id="hb1"></span><span class="s2" id="hb2"></span><span class="s3" id="hb3"></span><span class="s4" id="hb4"></span></div>
+      <div class="rows" id="hikeRows"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Every part of the salary, every month</h2>
+    <div class="scroll"><table><thead><tr><th></th><th class="colA">Current</th><th class="colB">Revised</th><th class="colC">Change</th></tr></thead><tbody id="hikeTable"></tbody></table></div>
+    <p class="note">Your PF is taken as the same as the company's. The income tax is the year's tax spread over 12 months; the performance bonus is paid on its own, so it is not in the monthly in-hand pay.</p>
+  </section>
+
+  <p class="note">An estimate for planning: check the numbers with your letter and your payslip. Your last values are remembered in this browser only.</p>
+  </div>
+
+  <div id="ctcView" class="view" hidden>
+  <div class="two solo">
+    <section class="card main">
+      <div id="ctcFields"></div>
+      <p class="note">Type the salary you want in your bank account every month. The CTC is worked out with the basic pay, PF, gratuity, city and savings of the In-hand and tax tab, in both tax regimes.</p>
+    </section>
+    <section class="card result" id="ctcRes" aria-live="polite"></section>
+  </div>
+  <section class="card" id="ctcMore"></section>
+  </div>
+
+  <div id="gratuityView" class="view" hidden>
+  <div class="two solo">
+    <section class="card main">
+      <div id="gratFields"></div>
+      <div class="sub">Your job</div>
+      <div class="chips" data-key="g_type" aria-label="Your job">
+        <button type="button" data-value="permanent">Permanent</button>
+        <button type="button" data-value="fixed">Fixed-term contract</button>
+      </div>
+      <p class="note">Permanent jobs get gratuity after 5 years. A fixed-term contract gets it after 1 year, for the time worked (labour codes, November 2025).</p>
+      <div class="sub">Is your company under the Gratuity Act?</div>
+      <div class="chips" data-key="g_act" aria-label="Is your company under the Gratuity Act?">
+        <button type="button" data-value="yes">Yes</button>
+        <button type="button" data-value="no">No</button>
+      </div>
+      <p class="note">Every company with 10 or more people is. If not, a company that pays gratuity gives half a month for each completed year.</p>
+    </section>
+    <section class="card result" id="gratuityRes" aria-live="polite"></section>
+  </div>
+  <section class="card" id="gratuityMore"></section>
+  </div>
+
+  <div id="exitView" class="view" hidden>
+  <div class="two solo">
+    <section class="card main">
+      <div class="sub first">Your salary</div>
+      <div id="ffPay"></div>
+      <div class="sub">Leave</div>
+      <div id="ffLeave"></div>
+      <div class="sub">One day of leave is paid as</div>
+      <div class="chips" data-key="f_leaveBase" aria-label="One day of leave is paid as">
+        <button type="button" data-value="basic26">Basic ÷ 26</button>
+        <button type="button" data-value="basic30">Basic ÷ 30</button>
+        <button type="button" data-value="gross30">Gross ÷ 30</button>
+      </div>
+      <p class="note">Your leave policy says which. Basic ÷ 26 is common.</p>
+      <div class="sub">Notice period</div>
+      <div id="ffNotice"></div>
+      <div class="sub">Days not served are taken back from</div>
+      <div class="chips" data-key="f_recover" aria-label="Days not served are taken back from">
+        <button type="button" data-value="gross">Gross salary</button>
+        <button type="button" data-value="basic">Basic pay</button>
+        <button type="button" data-value="none">Nothing (waived)</button>
+      </div>
+      <div class="sub">Gratuity</div>
+      <div id="ffGrat"></div>
+      <div class="sub">Your job</div>
+      <div class="chips" data-key="f_type" aria-label="Your job">
+        <button type="button" data-value="permanent">Permanent</button>
+        <button type="button" data-value="fixed">Fixed-term contract</button>
+      </div>
+      <div class="sub">Other money</div>
+      <div id="ffOther"></div>
+    </section>
+    <section class="card result" id="exitRes" aria-live="polite"></section>
+  </div>
+  <section class="card" id="exitMore"></section>
+  </div>
+
+  <div id="pfView" class="view" hidden>
+  <div class="two solo">
+    <section class="card main">
+      <div id="pfFields"></div>
+      <div class="sub">PF is cut on</div>
+      <div class="chips" data-key="p_pf" aria-label="PF is cut on">
+        <button type="button" data-value="12">All of basic</button>
+        <button type="button" data-value="cap">₹15,000 of basic</button>
+      </div>
+      <p class="note">Your payslip shows it: ₹1,800 a month of PF means it is cut on ₹15,000.</p>
+      <div id="pfMoreFields" style="margin-top:18px"></div>
+    </section>
+    <section class="card result" id="pfRes" aria-live="polite"></section>
+  </div>
+  <section class="card" id="pfMore"></section>
+  </div>
+
+  <div id="leaveView" class="view" hidden>
+  <div class="two solo">
+    <section class="card main">
+      <div id="leaveFields"></div>
+      <div class="sub">A month is counted as</div>
+      <div class="chips" data-key="d_div" aria-label="A month is counted as">
+        <button type="button" data-value="30">30 days</button>
+        <button type="button" data-value="26">26 working days</button>
+        <button type="button" data-value="31">31 days</button>
+        <button type="button" data-value="28">28 days</button>
+      </div>
+      <div class="sub">Overtime is worked out on</div>
+      <div class="chips" data-key="d_otBase" aria-label="Overtime is worked out on">
+        <button type="button" data-value="law">Basic pay (the law)</button>
+        <button type="button" data-value="gross">Gross salary</button>
+      </div>
+      <p class="note">The law counts basic and DA, and at least half of the pay. Some companies use the gross salary, which pays more.</p>
+    </section>
+    <section class="card result" id="leaveRes" aria-live="polite"></section>
+  </div>
+  <section class="card" id="leaveMore"></section>
+  </div>
+</main>
+<script src="salary.js"></script>
+</body>
+</html>
