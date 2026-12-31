@@ -500,9 +500,9 @@ if (typeof document !== 'undefined') {
   async function readPictures(files) {
     files = [...files].filter(f => /^image\//.test(f.type));
     if (!files.length || reading) return;
-    reading = true; $('picBtn').disabled = true;
+    reading = true; $('picBtn').disabled = $('camBtn').disabled = true;
     try {
-      if (!window.readSalary) await new Promise((ok, fail) => { const s = document.createElement('script'); s.src = 'read.js?v=1'; s.onload = ok; s.onerror = () => fail(new Error('load')); document.head.append(s); });
+      if (!window.readSalary) await new Promise((ok, fail) => { const s = document.createElement('script'); s.src = 'read.js?v=2'; s.onload = ok; s.onerror = () => fail(new Error('load')); document.head.append(s); });
       const found = [];
       let period = 'month';
       for (const [n, file] of files.entries()) {
@@ -549,10 +549,13 @@ if (typeof document !== 'undefined') {
       status(msgs.join(' '), msgs.length > 1 ? 'warn' : 'ok');
     } catch (e) {
       status(e.message === 'load' || /load/i.test(e.message) ? 'The reader could not be loaded. Check the internet and try again.' : 'The picture could not be read. Try another screenshot, or type the numbers.', 'bad');
-    } finally { reading = false; $('picBtn').disabled = false; $('picFile').value = ''; }
+    } finally { reading = false; $('picBtn').disabled = $('camBtn').disabled = false; $('picFile').value = $('camFile').value = ''; }
   }
   $('picBtn').onclick = () => $('picFile').click();
   $('picFile').onchange = () => readPictures($('picFile').files);
+  // the phone's own camera app: tap to focus, its lenses and zoom, flash
+  $('camBtn').onclick = () => $('camFile').click();
+  $('camFile').onchange = () => readPictures($('camFile').files);
   const drop = $('hikeIn');
   drop.ondragover = e => { if ([...e.dataTransfer.items].some(i => i.kind === 'file')) { e.preventDefault(); drop.classList.add('drop'); } };
   drop.ondragleave = e => { if (!drop.contains(e.relatedTarget)) drop.classList.remove('drop'); };

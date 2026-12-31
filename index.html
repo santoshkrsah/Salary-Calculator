@@ -104,6 +104,10 @@
   .pic button:disabled { opacity:.6; cursor:progress; }
   .pic svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .pic .note { margin:0; }
+  .picBtns { display:flex; flex-wrap:wrap; gap:8px; }
+  /* the camera button is for phones and tablets only */
+  .pic .cam, .camTip, .narrow { display:none; }
+  @media (hover:none) and (pointer:coarse) { .pic .cam { display:inline-flex; } .camTip, .narrow { display:inline; } .wide { display:none; } .picBtns button { padding:8px 12px; gap:6px; } }
   .status { margin:0; font-size:14px; padding:8px 10px; border-radius:8px; background:var(--bg); border:1px solid var(--line); }
   .status.ok { border-color:var(--ok); } .status.warn { border-color:var(--c2); } .status.bad { border-color:#dc2626; }
   @media (hover:none) { .pc { display:none; } }
@@ -237,9 +241,13 @@
   <div class="two hike">
     <section class="card" id="hikeIn">
       <div class="pic">
-        <button type="button" id="picBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9h8M8 12h8M8 15h5"/></svg>Read from a picture</button>
+        <div class="picBtns">
+        <button type="button" id="picBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9h8M8 12h8M8 15h5"/></svg><span class="wide">Read from a picture</span><span class="narrow">Pick a picture</span></button>
+        <button type="button" id="camBtn" class="cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>Take a photo</button>
+        </div>
         <input type="file" id="picFile" accept="image/*" multiple hidden>
-        <p class="note" id="picNote">A photo or screenshot of the salary table in your letter, with the current and revised salary. It is read on this device and not sent anywhere.<span class="pc"> You can also paste it (Ctrl+V) or drop it here.</span></p>
+        <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
+        <p class="note" id="picNote">A photo or screenshot of the salary table in your letter, with the current and revised salary. It is read on this device and not sent anywhere.<span class="pc"> You can also paste it (Ctrl+V) or drop it here.</span><span class="camTip"> For a photo, hold the phone straight above the table in good light, so the table fills the picture; tap the screen to focus.</span></p>
         <p class="status" id="picStatus" aria-live="polite" hidden></p>
       </div>
       <div class="sub first">What you know</div>
@@ -396,6 +404,6 @@
   <section class="card" id="leaveMore"></section>
   </div>
 </main>
-<script src="salary.js"></script>
+<script src="salary.js?v=2"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ Everything about a salary in one place, for salaried people in India (tax year 2
 
 - **In-hand and tax:** from CTC to in-hand pay every month, and whether the new or the old tax regime takes less tax.
 - **Salary hike:** the hike in percent, how much more a month and a year, and how much of it reaches your hand.
-  It can read the salary table of a letter from a photo or screenshot.
+  It can read the salary table of a letter from a photo or screenshot; phones get a camera button too.
 - **Compare offers:** two job offers side by side, by the pay left in hand.
 - **CTC for an in-hand:** the CTC to ask for, for the in-hand pay you want.
 - **Gratuity**, **Leaving a job** (full and final settlement), **PF at retirement** (with the EPS pension) and

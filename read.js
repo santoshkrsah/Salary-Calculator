@@ -13,12 +13,12 @@ const PARTS = [
   ['fixed', /total fixed|fixed (salary|pay)/i],
   ['retire', /total retir/i],
   ['perf', /perform|variable|incentive|\bpli\b|\bvpp\b|annual bonus/i],
-  ['pf', /provident|\bp\.?\s?f\b|\bepf\b/i],
+  ['pf', /prov[il1]dent|\bp\.?\s?f\b|\bepf\b/i],
   ['gratuity', /gra[tv]?[ui]i?ty|gratu/i],
-  ['basic', /basic|\bbasi\b/i],
+  ['basic', /[bh8][a@]s[il1]c|\bbasi\b/i],
   ['bonus', /bonus|ex-?\s?grat/i],
   ['other', /insurance|mediclaim|\bnps\b|pension|superannuation|\besi|welfare|meal|food|sodexo|gift/i],
-  ['allow', /allowance|basket|\bhra\b|house rent|conveyance|special|flexi|\blta\b|leave travel|medical|transport|telephone|mobile|internet|uniform|city comp|\bcca\b|dearness|children|education|car |fuel|attire/i],
+  ['allow', /a[l1]{2}owance|[bh8]asket|\bhra\b|house rent|conveyance|special|flexi|\blta\b|leave travel|medical|transport|telephone|mobile|internet|uniform|city comp|\bcca\b|dearness|children|education|car |fuel|attire/i],
 ];
 const SIDE_PARTS = ['basic', 'allow', 'bonus', 'perf', 'pf', 'gratuity', 'other'];
 
@@ -108,14 +108,41 @@ if (typeof document !== 'undefined') window.readSalary = (() => {
     });
   }).catch(e => { worker = null; throw e; }));
 
-  // the picture as grey values, wide enough for the reader, dark text on light
+  // how much a photo is tilted: the angle (radians) at which the rows of ink line up best
+  function tiltOf(grey, W, H) {
+    const k = Math.max(1, Math.ceil(W / 700)), w = Math.floor(W / k), h = Math.floor(H / k);
+    let sum = 0; for (let i = 0; i < W * H; i += 7) sum += grey[i];
+    const cut = sum / Math.ceil(W * H / 7) * 0.7, xs = [], ys = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (grey[y * k * W + x * k] < cut) { xs.push(x); ys.push(y); }
+    if (xs.length < 200) return 0;
+    const score = t => {
+      const pad = Math.ceil(w * Math.abs(t)) + 1, rows = new Float64Array(h + 2 * pad);
+      for (let i = 0; i < xs.length; i++) rows[Math.round(ys[i] - xs[i] * t) + pad]++;
+      let s = 0; for (let i = 1; i < rows.length; i++) s += (rows[i] - rows[i - 1]) ** 2;
+      return s;
+    };
+    let best = 0, top = score(0);
+    for (let d = -6; d <= 6; d += 0.25) { const t = Math.tan(d * Math.PI / 180), x = score(t); if (x > top) { top = x; best = d; } }
+    for (let d = best - 0.25; d <= best + 0.25; d += 0.05) { const t = Math.tan(d * Math.PI / 180), x = score(t); if (x > top) { top = x; best = d; } }
+    return best * Math.PI / 180;
+  }
+
+  // the picture as grey values, wide enough for the reader, straightened, dark text on light
   async function greyOf(file) {
     const bmp = await createImageBitmap(file);
     const scale = Math.min(3, Math.max(1, 1400 / bmp.width), 3000 / Math.max(bmp.width, bmp.height));
     const W = Math.round(bmp.width * scale), H = Math.round(bmp.height * scale);
     const c = Object.assign(document.createElement('canvas'), { width: W, height: H });
     const g = c.getContext('2d', { willReadFrequently: true });
-    g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, W, H); bmp.close?.();
+    g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, W, H);
+    const greyAt = () => { const p = g.getImageData(0, 0, W, H).data, out = new Float32Array(W * H); for (let i = 0; i < W * H; i++) out[i] = 0.299 * p[i * 4] + 0.587 * p[i * 4 + 1] + 0.114 * p[i * 4 + 2]; return out; };
+    const tilt = tiltOf(greyAt(), W, H);
+    if (Math.abs(tilt) > 0.2 * Math.PI / 180) {
+      // a photo held a little crooked: turn it back, with white in the corners
+      g.save(); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+      g.translate(W / 2, H / 2); g.rotate(-tilt); g.drawImage(bmp, -W / 2, -H / 2, W, H); g.restore();
+    }
+    bmp.close?.();
     const p = g.getImageData(0, 0, W, H).data, grey = new Float32Array(W * H);
     let sum = 0;
     for (let i = 0; i < W * H; i++) sum += grey[i] = 0.299 * p[i * 4] + 0.587 * p[i * 4 + 1] + 0.114 * p[i * 4 + 2];
@@ -172,17 +199,26 @@ if (typeof document !== 'undefined') window.readSalary = (() => {
     return rows.filter(r => r.length);
   }
 
-  // one cell, cut out, a little bigger, with a white margin
+  // one cell, cut out: its own light and dark stretched to white and black, leftovers of the table
+  // lines at its edges taken away, a little bigger, with a white margin
   function cut({ W, grey }, ink, c) {
-    const pad = 3, x0 = c.x0 + pad, x1 = c.x1 - pad, y0 = c.y0 + pad, y1 = c.y1 - pad;
+    const pad = Math.max(3, Math.round(W / 500)), x0 = c.x0 + pad, x1 = c.x1 - pad, y0 = c.y0 + pad, y1 = c.y1 - pad;
     if (x1 - x0 < 6 || y1 - y0 < 6) return null;
     let n = 0;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) n += ink[y * W + x];
     if (n < 12) return null;                         // an empty cell
-    const k = y1 - y0 < 48 ? 2 : 1, m = 16, w = x1 - x0 + 1, h = y1 - y0 + 1;
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, px = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px[y * w + x] = grey[(y0 + y) * W + x0 + x];
+    const sorted = Float32Array.from(px).sort(), lo = sorted[Math.floor(sorted.length * 0.02)], hi = sorted[Math.floor(sorted.length * 0.6)];
+    const span = Math.max(30, hi - lo);
+    for (let i = 0; i < px.length; i++) px[i] = Math.max(0, Math.min(255, (px[i] - lo) / span * 255));
+    const dark = (x, y) => px[y * w + x] < 128;
+    for (let x = 0; x < w; x++) if (x < w * 0.12 || x >= w * 0.88) { let d = 0; for (let y = 0; y < h; y++) d += dark(x, y); if (d > h * 0.85) for (let y = 0; y < h; y++) px[y * w + x] = 255; }
+    for (let y = 0; y < h; y++) if (y < h * 0.2 || y >= h * 0.8) { let d = 0; for (let x = 0; x < w; x++) d += dark(x, y); if (d > w * 0.85) for (let x = 0; x < w; x++) px[y * w + x] = 255; }
+    const k = h < 48 ? 2 : 1, m = 16;
     const src = Object.assign(document.createElement('canvas'), { width: w, height: h });
     const sg = src.getContext('2d'), img = sg.createImageData(w, h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = grey[(y0 + y) * W + x0 + x], i = (y * w + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+    for (let i = 0; i < px.length; i++) { img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = px[i]; img.data[i * 4 + 3] = 255; }
     sg.putImageData(img, 0, 0);
     const out = Object.assign(document.createElement('canvas'), { width: w * k + 2 * m, height: h * k + 2 * m });
     const og = out.getContext('2d');
